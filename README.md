@@ -5,7 +5,7 @@ A Burp Suite extension that runs a small REST API on your own machine, so a scri
 ## Features
 
 - **Tools**: send requests to Repeater and Intruder, encode and decode (base64 and URL)
-- **Traffic**: read the proxy history and the target sitemap
+- **Traffic**: read the last 100 proxy requests since the extension loaded, and the first 100 sitemap entries
 - **Scope**: add, remove and check URLs
 - **Settings**: Burp version
 - **Burp Pro only**: scanner issues and Collaborator payloads
@@ -40,8 +40,8 @@ python demo_full_control.py
 
 This will:
 - Add target to scope
-- Send authenticated request to Repeater
-- Send request to Intruder for fuzzing
+- Send a request with a session cookie to Repeater
+- Send the same request to Intruder
 - Encode/decode data
 - Access proxy history
 
@@ -86,6 +86,10 @@ GET /scope/check?url=https://target.com
 ```bash
 # Get Burp version
 GET /settings/version
+
+# Close Burp
+POST /settings/exit
+Body: {}
 ```
 
 ### History & Logging
@@ -145,7 +149,7 @@ print(f"Total requests: {len(history)}")
 ## Files
 
 - **burp_full_access.py** - Main Burp extension (load this in Burp)
-- **demo_full_control.py** - Demo/test script showing all features
+- **demo_full_control.py** - Demo script for the main features
 - **API_DOCUMENTATION.md** - Complete API reference
 
 ## Requirements
@@ -157,7 +161,7 @@ print(f"Total requests: {len(history)}")
 
 ## Notes
 
-- Extension runs on port **8888** by default
+- Extension runs on port **8888**
 - All HTTP requests must use proper CRLF line endings (`\r\n`)
 - Base64 encode requests when sending to Repeater/Intruder
 - Free edition has rate limiting on Intruder
@@ -183,7 +187,7 @@ Should return `{"status": "ok", ...}`
 
 ## Security
 
-There is no login. The API only listens on 127.0.0.1, so any program running on your computer can use it while the extension is loaded. Unload it when you are done.
+There is no login. The API only listens on 127.0.0.1 and refuses requests that come from a web page, but any program running on your computer can use it while the extension is loaded. Unload it when you are done.
 
 ## Not finished
 

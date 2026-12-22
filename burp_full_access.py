@@ -98,8 +98,8 @@ class BurpExtender(IBurpExtender, IHttpListener, IProxyListener):
                         'url': url,
                         'method': str(analyzedRequest.getMethod()),
                         'status': self._helpers.analyzeResponse(response).getStatusCode(),
-                        'request': base64.b64encode(bytes(request)),
-                        'response': base64.b64encode(bytes(response)),
+                        'request': base64.b64encode(request.tostring()),
+                        'response': base64.b64encode(response.tostring()),
                         'timestamp': str(java.util.Date())
                     }
 
@@ -124,8 +124,11 @@ class BurpExtender(IBurpExtender, IHttpListener, IProxyListener):
         try:
             request_bytes = base64.b64decode(request_b64)
             protocol = "https" if "https://" in url else "http"
-            host = url.split("://")[1].split("/")[0].split(":")[0]
+            host = url.split("://")[1].split("/")[0]
             port = 443 if protocol == "https" else 80
+            if ":" in host:
+                host, port = host.split(":")
+                port = int(port)
 
             self._callbacks.sendToRepeater(
                 host, port, protocol == "https",
@@ -143,8 +146,11 @@ class BurpExtender(IBurpExtender, IHttpListener, IProxyListener):
         try:
             request_bytes = base64.b64decode(request_b64)
             protocol = "https" if "https://" in url else "http"
-            host = url.split("://")[1].split("/")[0].split(":")[0]
+            host = url.split("://")[1].split("/")[0]
             port = 443 if protocol == "https" else 80
+            if ":" in host:
+                host, port = host.split(":")
+                port = int(port)
 
             # If positions provided, mark them with § symbols
             if positions:
@@ -378,7 +384,7 @@ class BurpExtender(IBurpExtender, IHttpListener, IProxyListener):
             version = self._callbacks.getBurpVersion()
             return {
                 "success": True,
-                "version": version
+                "version": [str(part) for part in version]
             }
         except Exception as e:
             return {"success": False, "error": str(e)}
@@ -479,8 +485,17 @@ class APIHandler(BaseHTTPRequestHandler):
         self.burp = burp_extender
         BaseHTTPRequestHandler.__init__(self, *args)
 
+    def from_web_page(self):
+        """True if a page open in a browser sent this. Those are refused."""
+        port = self.server.server_port
+        allowed = ("127.0.0.1:%d" % port, "localhost:%d" % port)
+        return self.headers.get('Origin') is not None or self.headers.get('Host') not in allowed
+
     def do_GET(self):
         """Handle GET requests"""
+        if self.from_web_page():
+            self.send_error_json(403, "Requests from web pages are not allowed")
+            return
         try:
             if self.path == '/proxy/history':
                 data = self.burp.get_proxy_history()
@@ -557,6 +572,9 @@ class APIHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         """Handle POST requests"""
+        if self.from_web_page():
+            self.send_error_json(403, "Requests from web pages are not allowed")
+            return
         try:
             content_length = int(self.headers['Content-Length'])
             post_data = self.rfile.read(content_length)

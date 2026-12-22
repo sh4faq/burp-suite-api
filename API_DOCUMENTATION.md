@@ -145,7 +145,7 @@ print(f"Total requests: {len(history)}")
 
 1. **Automated Testing**
    - Send authenticated requests to Repeater
-   - Set up Intruder attacks programmatically
+   - Send requests to Intruder
    - Decode/encode data on the fly
 
 2. **Scope Management**
@@ -154,8 +154,8 @@ print(f"Total requests: {len(history)}")
    - Check if URLs are in scope before testing
 
 3. **Traffic Analysis**
-   - Access full proxy history
-   - Get complete sitemap
+   - Read the last 100 proxy requests since the extension loaded
+   - Read the first 100 sitemap entries
    - Analyze requests/responses programmatically
 
 ### Burp Pro only
