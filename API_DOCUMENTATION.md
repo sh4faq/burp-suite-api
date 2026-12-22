@@ -19,46 +19,40 @@ Response: {"success": true, "message": "Sent to Repeater"}
 #### Intruder
 ```
 POST /intruder/send
-Body: {"request": "base64_request", "url": "https://target.com", "positions": [{"start": 5, "end": 10}]}
+Body: {"request": "base64_request", "url": "https://target.com"}
 Response: {"success": true, "message": "Sent to Intruder"}
 ```
 
 #### Decoder
 ```
 POST /decoder/encode
-Body: {"data": "text", "encoding": "base64|url|html"}
+Body: {"data": "text", "encoding": "base64|url"}
 Response: {"success": true, "encoded": "result"}
 
 POST /decoder/decode
-Body: {"data": "encoded_text", "encoding": "base64|url|html"}
+Body: {"data": "encoded_text", "encoding": "base64|url"}
 Response: {"success": true, "decoded": "result"}
 ```
 
 ### SCOPE MANAGEMENT
 
-#### Get Scope
-```
-GET /scope/get
-Response: {"success": true, "scope": [], "message": "..."}
-```
-
 #### Add to Scope
 ```
 POST /scope/add
-Body: {"url": "https://www.mintmobile.com"}
+Body: {"url": "https://www.example.com"}
 Response: {"success": true, "message": "Added to scope: ..."}
 ```
 
 #### Remove from Scope
 ```
 POST /scope/remove
-Body: {"url": "https://www.mintmobile.com"}
+Body: {"url": "https://www.example.com"}
 Response: {"success": true, "message": "Removed from scope: ..."}
 ```
 
 #### Check if in Scope
 ```
-GET /scope/check?url=https://www.mintmobile.com
+GET /scope/check?url=https://www.example.com
 Response: {"success": true, "url": "...", "in_scope": true}
 ```
 
@@ -70,44 +64,10 @@ GET /settings/version
 Response: {"success": true, "version": ["Burp Suite ...", "..."]}
 ```
 
-#### Save Burp State
-```
-POST /settings/save
-Body: {"filename": "C:/path/to/burp_state.burp"}
-Response: {"success": true, "message": "State saved to ..."}
-```
-
-#### Load Burp State
-```
-POST /settings/load
-Body: {"filename": "C:/path/to/burp_state.burp"}
-Response: {"success": true, "message": "State loaded from ..."}
-```
-
-#### Get Proxy Config
-```
-GET /settings/proxy
-Response: {"success": true, "message": "Proxy configuration available in Burp settings"}
-```
-
 #### Exit Burp Suite
 ```
 POST /settings/exit
 Response: {"success": true, "message": "Burp Suite shutting down"}
-```
-
-### EXTENSIONS
-
-#### List Extensions
-```
-GET /extensions/list
-Response: {"success": true, "count": 0, "extensions": [], "message": "..."}
-```
-
-#### Get Extension Output
-```
-GET /extensions/output
-Response: {"success": true, "message": "Check Burp Output tab for extension logs"}
 ```
 
 ### LOGGING & HISTORY
@@ -158,7 +118,7 @@ print(r.json())
 
 # Add to scope
 r = requests.post(f'{API_URL}/scope/add', json={
-    'url': 'https://www.mintmobile.com'
+    'url': 'https://www.example.com'
 })
 print(r.json())
 
@@ -193,24 +153,17 @@ print(f"Total requests: {len(history)}")
    - Remove out-of-scope targets
    - Check if URLs are in scope before testing
 
-3. **State Management**
-   - Save Burp state for different projects
-   - Load previous states to resume work
-   - Export/import configurations
-
-4. **Extension Management**
-   - List all loaded extensions
-   - View extension output logs
-   - Integrate with other Burp extensions
-
-5. **Traffic Analysis**
+3. **Traffic Analysis**
    - Access full proxy history
    - Get complete sitemap
    - Analyze requests/responses programmatically
 
-### Removed Features (Not Available in Free):
-- ❌ Collaborator (requires setup)
-- ❌ Scanner (requires Pro)
+### Burp Pro only
+- Collaborator payloads
+- Scanner issues
+
+### Not finished
+Starting a scan, listing extensions and reading the full scope or proxy settings only answer with a short message for now. Saving and loading state don't work, because Burp replaced state files with project files. HTML encoding and reading Collaborator results don't work yet either. Set the attack positions in the Intruder tab, the API doesn't set them.
 
 ## Notes
 

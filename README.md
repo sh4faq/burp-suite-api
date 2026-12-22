@@ -1,14 +1,15 @@
-# Burp Suite Full Control API
+# Burp Suite API
 
-Complete programmatic control of Burp Suite via REST API. Send authenticated requests, manage scope, control settings, and automate security testing.
+A Burp Suite extension that runs a small REST API on your own machine, so a script or an AI agent can read the proxy history, send requests to Repeater and Intruder, and manage scope.
 
 ## Features
 
-- **Full Tool Access**: Repeater, Intruder, Decoder, Logger
-- **Scope Management**: Add/remove URLs, check scope status
-- **Settings Control**: Save/load state, proxy configuration
-- **Extension Management**: List and interact with loaded extensions
-- **Authenticated Testing**: Use your real session cookies in automated requests
+- **Tools**: send requests to Repeater and Intruder, encode and decode (base64 and URL)
+- **Traffic**: read the proxy history and the target sitemap
+- **Scope**: add, remove and check URLs
+- **Settings**: Burp version
+- **Burp Pro only**: scanner issues and Collaborator payloads
+- **Authenticated testing**: use your own session cookies in the requests you send
 
 ## Quick Start
 
@@ -55,14 +56,14 @@ Body: {"request": "base64_request", "url": "https://target.com"}
 
 # Send to Intruder
 POST /intruder/send
-Body: {"request": "base64_request", "url": "https://target.com", "positions": [{"start": 5, "end": 10}]}
+Body: {"request": "base64_request", "url": "https://target.com"}
 
 # Decode/Encode
 POST /decoder/decode
-Body: {"data": "encoded_text", "encoding": "base64|url|html"}
+Body: {"data": "encoded_text", "encoding": "base64|url"}
 
 POST /decoder/encode
-Body: {"data": "plain_text", "encoding": "base64|url|html"}
+Body: {"data": "plain_text", "encoding": "base64|url"}
 ```
 
 ### Scope Management
@@ -78,9 +79,6 @@ Body: {"url": "https://target.com"}
 
 # Check if in scope
 GET /scope/check?url=https://target.com
-
-# Get current scope
-GET /scope/get
 ```
 
 ### Settings
@@ -88,17 +86,6 @@ GET /scope/get
 ```bash
 # Get Burp version
 GET /settings/version
-
-# Save Burp state
-POST /settings/save
-Body: {"filename": "C:/path/to/state.burp"}
-
-# Load Burp state
-POST /settings/load
-Body: {"filename": "C:/path/to/state.burp"}
-
-# Get proxy config
-GET /settings/proxy
 ```
 
 ### History & Logging
@@ -109,16 +96,6 @@ GET /proxy/history
 
 # Get target sitemap
 GET /target/sitemap
-```
-
-### Extensions
-
-```bash
-# List loaded extensions
-GET /extensions/list
-
-# Get extension output
-GET /extensions/output
 ```
 
 ## Python Usage Examples
@@ -174,7 +151,7 @@ print(f"Total requests: {len(history)}")
 ## Requirements
 
 - Burp Suite (Free or Pro)
-- Jython (bundled with Burp)
+- Jython standalone JAR ([download](https://www.jython.org/download)), set in Burp under Extensions settings, Python environment
 - Python 3.x (for client scripts)
 - requests library: `pip install requests`
 
@@ -204,12 +181,13 @@ curl http://127.0.0.1:8888/health
 ```
 Should return `{"status": "ok", ...}`
 
-## What's Removed
+## Security
 
-These features are NOT included (as they're not essential or require Pro):
-- Collaborator (requires setup)
-- Active Scanner (requires Burp Pro)
-- Sequencer (rarely used)
+There is no login. The API only listens on 127.0.0.1, so any program running on your computer can use it while the extension is loaded. Unload it when you are done.
+
+## Not finished
+
+These endpoints exist but only answer with a short message for now: `/scanner/scan`, `/scope/get`, `/settings/proxy`, `/extensions/list` and `/extensions/output`. `/settings/save` and `/settings/load` don't work, because Burp replaced state files with project files. HTML encoding and reading Collaborator results don't work yet either. Set the attack positions in the Intruder tab, the API doesn't set them. Sequencer is not covered.
 
 ## License
 
