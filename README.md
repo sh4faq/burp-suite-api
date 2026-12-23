@@ -2,6 +2,8 @@
 
 A Burp Suite extension that runs a small REST API on your own machine, so a script or an AI agent can read the proxy history, send requests to Repeater and Intruder, and manage scope.
 
+![A script or an AI agent sends plain HTTP requests to the extension, and the extension uses the parts of Burp Suite](docs/how-it-works.svg)
+
 ## Features
 
 - **Tools**: send requests to Repeater and Intruder, encode and decode (base64 and URL)

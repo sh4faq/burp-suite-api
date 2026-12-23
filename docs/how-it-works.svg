@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-labelledby="api-title api-desc"><title id="api-title">How the extension is used</title><desc id="api-desc">A script or an AI agent calls the extension's REST API on the same machine, and the extension works Burp Suite.</desc>
+<rect width="800" height="500" rx="8" fill="#110e0c"/>
+<g font-family="Segoe UI, Helvetica, Arial, sans-serif" text-anchor="middle"><g fill="none" stroke="#978e7e" stroke-width="2"><path d="M400 143v50"/><path d="M400 293v50"/></g><g fill="#978e7e"><path d="M393 190h14l-7 12z"/><path d="M393 340h14l-7 12z"/></g>
+<rect x="200" y="55" width="400" height="88" rx="6" fill="#1a1613" stroke="#4a443b"/><text x="400" y="107" font-size="25" font-weight="600" fill="#f5f0e8">Your script or AI agent</text>
+<rect x="200" y="205" width="400" height="88" rx="6" fill="#c8a96a"/><text x="400" y="244" font-size="25" font-weight="600" fill="#17120a">REST API</text><text x="400" y="273" font-size="19" fill="#17120a">on your own machine</text>
+<rect x="200" y="355" width="400" height="88" rx="6" fill="#1a1613" stroke="#4a443b"/><text x="400" y="394" font-size="25" font-weight="600" fill="#f5f0e8">Burp Suite</text><text x="400" y="423" font-size="19" fill="#b3ab9a">history, Repeater, Intruder, scope</text></g></svg>
